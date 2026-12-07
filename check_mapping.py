@@ -306,7 +306,7 @@ def main():
     sample = exported if args.limit == 0 else exported[:args.limit]
     from pony_express.service.pdf import to_typst_string
     escapes = to_typst_string('"') != '"""'  # pdf.py échappe-t-il les guillemets ?
-    names, results = {}, []
+    names, results, ref_rows = {}, [], {}
     for raw in sample:
         rid = raw["id"]
         data = map_record(raw, enum, lookup)
@@ -353,6 +353,24 @@ def main():
         empties = [k for k, d in params.items() if k in t and d.startswith("(") and not t[k]]
         if empties:
             print(f"    listes vides (rien d'affiché) : {', '.join(empties)}")
+        # correspondance avec les tables de référence (ex : votre_etablissement -> Etablissements.ref_etab_DN)
+        for table, ref in getattr(mod, "REFERENCES", {}).items():
+            if not ref.get("lien"):
+                continue
+            param, column = ref["lien"]
+            wanted = str(data.get(param) or "")
+            if table not in ref_rows:
+                ref_rows[table] = mod.fetch_table(table)
+            refs = [str(r.get(column) or "") for r in ref_rows[table]]
+            n = sum(c.strip().casefold() == wanted.strip().casefold() for c in refs)
+            if not wanted.strip():
+                warn(f"{param} vide dans le dossier -> aucune ligne de {table}")
+            elif n == 0:
+                proches = difflib.get_close_matches(wanted, refs, n=3, cutoff=0.3)
+                warn(f"{param} = {wanted!r} : aucun {table}.{column} identique"
+                     + (f" (proches : {', '.join(repr(p) for p in proches)})" if proches else ""))
+            elif n > 1:
+                warn(f"{param} = {wanted!r} : {n} lignes de {table} ont ce {column} -> ambigu, rien n'est repris")
         results.append((rid, pdf_name, t))
     for n, ids in names.items():
         if len(ids) > 1:
