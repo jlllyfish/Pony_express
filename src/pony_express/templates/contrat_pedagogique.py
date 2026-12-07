@@ -157,6 +157,9 @@ REFERENCES = {
     },
 }
 
+# Paramètres légitimement absents (section masquée) : ignorés par check_mapping.py
+OPTIONNELS = {"accompagnants"}
+
 # Valeurs identiques pour tous les dossiers (remplacer par un texte fixe si besoin)
 CONSTANTES = {
     "format_mobilite": "Activité de mobilité physique",

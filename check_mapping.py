@@ -344,7 +344,10 @@ def main():
             warn(f"« xxx is not in GRIST » imprimé pour : {', '.join(empty)}")
         if nones:
             warn(f"« None » imprimé pour : {', '.join(nones)}")
-        defaults = [k for k in params if k not in t]
+        # seuls les paramètres dont la valeur par défaut est [donnée manquante] s'affichent comme tels ;
+        # OPTIONNELS (module) : paramètres légitimement absents (ex : tuteurs légaux d'un majeur)
+        optionnels = set(getattr(mod, "OPTIONNELS", ()))
+        defaults = [k for k in params if k not in t and "missing_data" in params[k] and k not in optionnels]
         if defaults:
             warn(f"« [donnée manquante] » imprimé pour : {', '.join(defaults)}")
         empties = [k for k, d in params.items() if k in t and d.startswith("(") and not t[k]]
