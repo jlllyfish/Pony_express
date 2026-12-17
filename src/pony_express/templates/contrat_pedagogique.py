@@ -122,9 +122,10 @@ JOINTES = {
 #   paramètre: (table, "colonne")              -> liste de textes
 #   paramètre: (table, {champ: "colonne"})     -> liste de fiches
 BLOCS = {
-    "acquis_list": (TABLE_ACQUIS, "titre_de_l_acquis_et_description"),
-    "activites": (TABLE_ACTIVITES, "titre_de_l_activite_et_description"),
-    "tutorings": (TABLE_ACTIVITES, "tutorat_et_suivi_de_cette_activite"),
+    # texte français + traduction anglaise facultative (affichée en gris italique sous le français)
+    "acquis_list": (TABLE_ACQUIS, {"texte": "titre_de_l_acquis_et_description", "traduction": "traduction_acquis"}),
+    "activites": (TABLE_ACTIVITES, {"texte": "titre_de_l_activite_et_description", "traduction": "traduction_activite"}),
+    "tutorings": (TABLE_ACTIVITES, {"texte": "tutorat_et_suivi_de_cette_activite", "traduction": "traduction_tutorat_et_suivi"}),
     "accompagnants": (
         TABLE_ACCOMPAGNATEURS,
         {
@@ -272,7 +273,8 @@ def apply_data_transformation(data: dict) -> dict:
         if isinstance(columns, str):
             set_list(transformed, param, [block.get(columns) for block in blocks])
         else:
-            set_people(transformed, param, blocks, columns)
+            # fiche {texte, traduction} : ignorée sans texte français
+            set_people(transformed, param, blocks, columns, required="texte" if "texte" in columns else None)
     transformed.setdefault("accompagnants", [])  # aucun accompagnateur : pas de section
     for personne in transformed["accompagnants"]:
         # « du 19.10.2026 au 30.10.2026 » ; une date manquante -> [donnée manquante]

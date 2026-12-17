@@ -119,9 +119,10 @@ JOINTES = {
 #   paramètre: (table, "colonne")              -> liste de textes
 #   paramètre: (table, {champ: "colonne"})     -> liste de fiches
 BLOCS = {
-    "acquis_list": (TABLE_ACQUIS, "acquis"),
-    "activites": (TABLE_ACTIVITES, "activite"),
-    "tutorings": (TABLE_ACTIVITES, "tutorat_et_suivi_de_cette_activite"),
+    # texte français + traduction anglaise facultative (affichée en gris italique sous le français)
+    "acquis_list": (TABLE_ACQUIS, {"texte": "acquis", "traduction": "traduction_acquis"}),
+    "activites": (TABLE_ACTIVITES, {"texte": "activite", "traduction": "traduction_activite"}),
+    "tutorings": (TABLE_ACTIVITES, {"texte": "tutorat_et_suivi_de_cette_activite", "traduction": "traduction_tutorat_et_suivi"}),
 }
 
 # Planning des activités : une ligne par jour (Jour 1, 2… dans l'ordre des blocs)
@@ -245,7 +246,8 @@ def apply_data_transformation(data: dict) -> dict:
         if isinstance(columns, str):
             set_list(transformed, param, [block.get(columns) for block in blocks])
         else:
-            set_people(transformed, param, blocks, columns)
+            # fiche {texte, traduction} : ignorée sans texte français
+            set_people(transformed, param, blocks, columns, required="texte" if "texte" in columns else None)
     # planning : (Jour n, matin, après-midi)
     table, colonnes = PLANNING
     jours = get_blocks(table, dossier)
