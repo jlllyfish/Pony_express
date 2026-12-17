@@ -205,6 +205,10 @@ def apply_data_transformation(data: dict) -> dict:
             transformed.pop(param)
         elif isinstance(val, str) and val.endswith(" is not in GRIST"):
             transformed.pop(param)
+    # Option 2 (contribution en nature) : pas de versement, donc pas de RIB (bloc masqué par le template)
+    if transformed.get("option_prise_en_charge") == "Option 2":
+        for param in ("banque_nom", "banque_titulaire", "banque_iban", "banque_bic"):
+            transformed[param] = ""
     return transformed
 
 

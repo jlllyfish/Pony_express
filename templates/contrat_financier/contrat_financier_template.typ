@@ -124,8 +124,8 @@
   
   E-mail : #custom_data(participant_email)
 
-  // phrase et coordonnées bancaires sur la même page
-  #block(breakable: false)[
+  // phrase et coordonnées bancaires sur la même page ; pas de RIB en Option 2 (contribution en nature)
+  #if option_prise_en_charge != "Option 2" { block(breakable: false)[
   *Compte bancaire sur lequel le soutien financier sera versé*#footnote[Option pour les participants bénéficiant d'un soutien financier Erasmus+, à l'exception de ceux pour lesquels l'article 3.4 Option 2 s'applique.] : \
   #text(size: 7.5pt)[_les données du compte bancaire sont annexées en pièce-jointe._]
 
@@ -137,7 +137,7 @@
     ),
     activate_translation: false,
   )
-  ]
+  ] }
 
   Les parties mentionnées ci-dessus ont accepté de conclure ce contrat.
 
