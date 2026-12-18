@@ -42,6 +42,7 @@ PRINCIPALE = {
     "numero_dossier": "dossier_number",
     "participant_nom": "nom",
     "participant_prenom": "prenom",
+    "participant_date_naissance": "date_de_naissance",
     "participant_adresse": "adresse",
     "participant_ville": "ville",
     "participant_pays": "pays_nom",
@@ -51,13 +52,14 @@ PRINCIPALE = {
     "date_fin": "date_fin_activite_hors_jours_de_voyage",
     "etablissement": "votre_etablissement",  # valeur = ref_etab_DN (organisme d'accueil)
     "option_prise_en_charge": "choix_de_la_modalite_de_prise_en_charge_de_la_bourse",
+    "assurance_responsable": "partie_responsable_de_la_souscription_de_l_assurance",
+    "compagnie_assurance": "compagnie_d_assurance",
+    "numero_police_assurance": "numero_et_police_d_assurance",
     "banque_nom": "rib_nom_de_la_banque",
     "banque_titulaire": "rib_titulaire",
     "banque_iban": "rib_iban",
     "banque_bic": "rib_bic",
 }
-# Pas dans la démarche DN (-> « [donnée manquante] ») :
-#   participant_date_naissance, assurance_responsable, compagnie_assurance, numero_police_assurance
 
 # Tables jointes : une ligne par dossier
 JOINTES = {
@@ -153,6 +155,7 @@ def apply_data_transformation(data: dict) -> dict:
     transformed = deepcopy(data)
     set_date(transformed, "date_debut")
     set_date(transformed, "date_fin")
+    set_date(transformed, "participant_date_naissance")
     # adresse complète de l'expert : adresse, ville, pays
     set_joined(transformed, "participant_adresse", [adresse_lisible(value(data, "participant_adresse")),
                                                     value(data, "participant_ville"), value(data, "participant_pays")])
