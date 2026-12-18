@@ -179,14 +179,14 @@ def apply_data_transformation(data: dict) -> dict:
         transformed["montant_global"] = transformed["montant_bourse"]
 
     # menu à choix simple de DN : libellé affiché en gras + code testé par le template
-    #   "Option 1", "Option 2", "Option 3 transport" (transport pris en charge par l'EPL),
+    #   "Option 1", "Option 2", "Option 2 bis" (RIB affiché), "Option 3 transport" (transport pris en charge par l'EPL),
     #   "Option 3 sejour" (frais de séjour pris en charge par l'EPL)
     libelle = value(data, "option_prise_en_charge")
     transformed.pop("option_prise_en_charge", None)
-    option = re.search(r"option\s*(\d)", libelle, re.IGNORECASE)
+    option = re.search(r"option\s*(\d)(\s*bis)?", libelle, re.IGNORECASE)
     if option:
         transformed["option_libelle"] = libelle
-        code = f"Option {option.group(1)}"
+        code = f"Option {option.group(1)}" + (" bis" if option.group(2) else "")  # « Option 2 bis »
         if code == "Option 3":
             sans_accents = libelle.lower().replace("é", "e")
             code += " transport" if "transport" in sans_accents else " sejour" if "sejour" in sans_accents else ""
