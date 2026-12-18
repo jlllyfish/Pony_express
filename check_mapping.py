@@ -326,9 +326,9 @@ def verifier(config: str, args) -> int:
             else:
                 key = getattr(mod, "BLOCK_KEY", JOIN_KEY)
                 ok(f"{table} : {len(rows)} lignes, {len({r.get(key) for r in rows})} dossiers")
-    # le module lit ses tables annexes via le même cache (aucune relecture Grist)
-    if hasattr(mod, "fetch_table"):
-        mod.fetch_table = lambda t: (table_info(t) or (None, None, []))[2]
+    # les kits lisent leurs tables annexes via le même cache (aucune relecture Grist)
+    from pony_express.service import kit
+    kit.set_fetcher(lambda t: (table_info(t) or (None, None, []))[2])
 
     chrono["lecture Grist"] = time.perf_counter() - debut
     debut = time.perf_counter()
@@ -393,7 +393,7 @@ def verifier(config: str, args) -> int:
             param, column = ref["lien"]
             wanted = str(data.get(param) or "")
             if table not in ref_rows:
-                ref_rows[table] = mod.fetch_table(table)
+                ref_rows[table] = kit.fetch_table(table)
             refs = [str(r.get(column) or "") for r in ref_rows[table]]
             n = sum(c.strip().casefold() == wanted.strip().casefold() for c in refs)
             if not wanted.strip():

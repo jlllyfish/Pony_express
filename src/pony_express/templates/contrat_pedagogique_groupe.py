@@ -1,18 +1,27 @@
 """Contrat pédagogique Europass pour les activités de groupe (démarche DN 156967)."""
 import os
-import re
 from copy import deepcopy
 
 from slugify import slugify
 
-from pony_express.service.grist import GristService
 from pony_express.service.ponyexpress import generate_pdf_from_grist
-from pony_express.service.utils import clean_text, group_blocks
+from pony_express.service.utils import clean_text
+from pony_express.service.kit import (
+    apply_references,
+    build_enum,
+    extra_tables,
+    get_blocks,
+    lignes,
+    personnes,
+    set_date,
+    set_duree,
+    set_joined,
+    set_or_drop,
+    value,
+    ville_depuis_adresse,
+)
 
 # outils communs (sans effet de bord sur les tables de ce module)
-from pony_express.templates.contrat_financier import (
-    build_enum, build_reference_tables, set_date, set_duree, set_joined, value,
-)
 
 # Accès au document Grist (même document que les mobilités individuelles)
 GRIST_SERVER = os.environ["GRIST_SERVER"]
@@ -28,8 +37,6 @@ TABLE_ACTIVITES = f"Demarche_{DEMARCHE}_repetable_description_des_activites_et_d
 TABLE_JOURS = f"Demarche_{DEMARCHE}_repetable_jour_d_activite"
 TABLE_ACCOMPAGNATEURS = f"Demarche_{DEMARCHE}_repetable_autre_s_accompagnateur_s"
 TABLE_ETABLISSEMENTS = "Etablissements"
-BLOCK_KEY = "dossier_number"
-BLOCK_ORDER = "block_row_index"
 
 # Template Typst
 TEMPLATE_NAME = "contrat_pedagogique_groupe"
@@ -131,14 +138,7 @@ CONSTANTES = {
 STUDENT_DATA = build_enum("STUDENT_DATA", PRINCIPALE, JOINTES, module=__name__)
 
 
-def _extra_tables() -> dict:
-    tables = build_reference_tables(REFERENCES)
-    for table, columns in BLOCS.values():
-        tables[table] = [BLOCK_KEY, BLOCK_ORDER, *columns.values()]
-    return tables
-
-
-EXTRA_TABLES = _extra_tables()
+EXTRA_TABLES = extra_tables(BLOCS, REFERENCES)
 
 
 def should_be_exported(record: dict) -> bool:
@@ -160,7 +160,7 @@ def apply_data_transformation(data: dict) -> dict:
     set_joined(transformed, "accueil_pays_ville", [pays, ville])
     set_joined(transformed, "titre_activite", [f"Mobilité de groupe – {ville}" if ville else "", f"({pays})" if pays else ""], " ")
 
-    apply_references(transformed, data)
+    apply_references(transformed, data, REFERENCES)
     ville_envoi = ville_depuis_adresse(transformed.get("organisation_envoi_adresse", ""))
     set_joined(transformed, "envoi_pays_ville", ["France", ville_envoi])
 
@@ -219,11 +219,6 @@ def apply_data_transformation(data: dict) -> dict:
 # =====================================================================
 
 
-def lignes(texte: str) -> list[str]:
-    """Texte multiligne -> lignes non vides, nettoyées."""
-    return [l.strip() for l in texte.split("\n") if l.strip()]
-
-
 def activite(block: dict) -> dict:
     """
     Bloc répétable -> {titre, methodes, acquis, methodes_en, acquis_en}.
@@ -243,77 +238,6 @@ def activite(block: dict) -> dict:
     if titre:
         fiche["titre"] = titre
     return {k: v for k, v in fiche.items() if v}
-
-
-def personnes(data: dict, prefixe: str) -> list[dict]:
-    """Une fiche si le nom est renseigné : nom, prénom, fonction, mail, téléphone."""
-    fiche = {champ: value(data, f"{prefixe}_{champ}") for champ in ("nom", "prenom", "fonction", "email", "telephone")}
-    fiche = {k: v for k, v in fiche.items() if v}
-    return [fiche] if fiche.get("nom") else []
-
-
-def ville_depuis_adresse(adresse: str) -> str:
-    """« Chemin des Canaux, 30230 Rodilhan » -> « Rodilhan »."""
-    trouve = re.search(r"\b\d{5}\s+(.+)$", adresse.strip())
-    return trouve.group(1).strip() if trouve else ""
-
-
-def set_or_drop(data: dict, key: str, valeurs: list, vide=None) -> None:
-    """Liste non vide -> paramètre ; sinon `vide` (ou [donnée manquante] si vide=None)."""
-    if valeurs:
-        data[key] = valeurs
-    elif vide is not None:
-        data[key] = vide
-    else:
-        data.pop(key, None)
-
-
-def fetch_table(table: str) -> list[dict]:
-    """Lit une table Grist entière (remplacée par check_mapping.py en mode hors-ligne)."""
-    return GristService(GRIST_DOC_ID, GRIST_TEAM_SITE, GRIST_SERVER).get_table_records(table)
-
-
-_blocks_cache: dict[str, dict] = {}
-
-
-def get_blocks(table: str, dossier_number) -> list[dict]:
-    """Blocs répétables d'un dossier, dans l'ordre. Chaque table n'est lue qu'une fois."""
-    if table not in _blocks_cache:
-        _blocks_cache[table] = group_blocks(fetch_table(table), BLOCK_KEY, BLOCK_ORDER)
-    try:
-        return _blocks_cache[table].get(int(dossier_number), [])
-    except (TypeError, ValueError):
-        return []
-
-
-_reference_cache: dict[str, list[dict]] = {}
-
-
-def get_reference(table: str, lien, data: dict) -> dict | None:
-    """Ligne de la table de référence correspondant au dossier (None si aucune ou ambiguë)."""
-    if table not in _reference_cache:
-        _reference_cache[table] = fetch_table(table)
-    rows = _reference_cache[table]
-    if lien is None:
-        return rows[0] if len(rows) == 1 else None
-    param, column = lien
-    wanted = value(data, param).casefold()
-    if not wanted:
-        return None
-    matches = [r for r in rows if clean_text(r.get(column)).casefold() == wanted]
-    return matches[0] if len(matches) == 1 else None
-
-
-def apply_references(transformed: dict, data: dict) -> None:
-    """Remplit les champs des tables de référence ; sans correspondance : [donnée manquante]."""
-    for table, ref in REFERENCES.items():
-        row = get_reference(table, ref["lien"], data) or {}
-        for param, column in ref["champs"].items():
-            text = value(row, column)
-            if text:
-                transformed[param] = text
-            else:
-                transformed.pop(param, None)
 
 
 if __name__ == "__main__":
