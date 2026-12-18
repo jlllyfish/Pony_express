@@ -29,8 +29,8 @@
   // organisme d'accueil (Etablissements)
   organisation_accueil_nom: missing_data,
   organisation_accueil_adresse: missing_data,
-  // calendrier : une ligne par créneau (calendrier, activité / session)
-  calendrier: ((missing_data, missing_data),),
+  // calendrier : une ligne par jour (jour, matin, après-midi)
+  calendrier: ((missing_data, missing_data, missing_data),),
   methodologie: missing_data,
   objectifs: missing_data,
   // signataire de l'organisme d'accueil
@@ -103,7 +103,7 @@
 
   #englishStyling[Full timetable of the activities that the invited expert has performed at the hosting organisation.]
   ]
-  #tableau(("Calendrier", "Activité / Session"), calendrier, columns: (26%, 1fr))
+  #tableau(("Jour", "Matin", "Après-midi"), calendrier, columns: (16%, 1fr, 1fr))
 ]
 
 = Méthodologie et objectifs

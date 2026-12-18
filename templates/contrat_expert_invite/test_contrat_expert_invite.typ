@@ -9,9 +9,8 @@
   expert_qualifications: "Enseignante en horticulture, 15 ans d’expérience en formation professionnelle et en pédagogie par projet",
   organisation_accueil_nom: "AGROCAMPUS Nîmes Rodilhan", organisation_accueil_adresse: "Chemin des Canaux, 30230 Rodilhan",
   calendrier: (
-    ("Jour 1 – 9h", "Introduction et présentation de l’établissement"),
-    ("Jour 1 – 14h", "Atelier : pédagogie par projet en serre"),
-    ("Jour 2 – 9h", "Démonstration de méthodes d’enseignement pratiques"),
+    ("Jour 1", "Introduction et présentation de l’établissement", "Atelier : pédagogie par projet en serre"),
+    ("Jour 2", "Démonstration de méthodes d’enseignement pratiques", "Retours croisés avec l’équipe"),
   ),
   methodologie: ("Ateliers pratiques avec les équipes pédagogiques", "Observation de cours puis retours croisés"),
   objectifs: "Faire évoluer les pratiques d’enseignement pratique en horticulture.",
