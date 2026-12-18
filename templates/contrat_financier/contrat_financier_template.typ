@@ -6,6 +6,8 @@
   code_projet: missing_data,
   // type de mobilité affiché en tête (ex : « MOBILITÉ DU PERSONNEL ») ; aucun pour les apprenants
   mobilite: none,
+  // organisme signataire : "envoi" (apprenants, personnel) ou "accueil" (experts invités)
+  organisme: "envoi",
   secteur: "Enseignement et formation professionnels",
   type_activite: missing_data,
   date_debut: missing_data,
@@ -53,6 +55,11 @@
   ..superfluous_arguments
  ) = [
 
+// « organisme d’envoi » ou « organisme d’accueil » selon l'organisme signataire
+#let org = if organisme == "accueil" [organisme d’accueil] else [organisme d’envoi]
+#let org_titre = if organisme == "accueil" { "Organisme d’accueil" } else { "Organisme d’envoi" }
+#let org_paie = if organisme == "accueil" [l’organisme qui l’accueille] else [l’organisme qui l’envoie]
+
 #show: doc => erasmus_plus_layout(
   title: "Contrat financier Erasmus+ pour la mobilité des individus",
   header_note: code_projet,
@@ -93,7 +100,7 @@
 
   *L’Organisme (”l’organisme”)*
 
-  Nom officiel complet de l’organisme d’envoi : #custom_data(organisme_envoi_nom)
+  Nom officiel complet de l’#org : #custom_data(organisme_envoi_nom)
 
   Statut juridique officiel : #custom_data(organisme_envoi_statut_juridique)
 
@@ -240,24 +247,24 @@ Le soutien financier ne peut être utilisé pour couvrir les coûts d'activités
 ]
 
 #mention[
-  Le participant ne peut pas demander le remboursement des pertes liées à la monnaie de change ou des frais bancaires facturés par la banque du participant, pour les transferts effectués par l'organisme qui l’envoi.
+  Le participant ne peut pas demander le remboursement des pertes liées à la monnaie de change ou des frais bancaires facturés par la banque du participant, pour les transferts effectués par #org_paie.
 ]
 
 #article[Modalités de paiement #footnote[Ne s’applique que si l’Option 1 ou 3 de l’article 3.4 est sélectionnée.]]
 
 #mention[
-   Dans les 30 jours calendaires suivant la signature du contrat par les deux parties ou à la réception de la confirmation d’arrivée, et au plus tard à la date de début de la période de mobilité telle que spécifiée à l’article 2.2, un préfinancement est versé au participant à hauteur de : #custom_data(accompte_pourcentage) % #footnote[Pourcentage entre 50% et 100%, au choix de l’organisme d’envoi.] du montant spécifié à l’article 3.
+   Dans les 30 jours calendaires suivant la signature du contrat par les deux parties ou à la réception de la confirmation d’arrivée, et au plus tard à la date de début de la période de mobilité telle que spécifiée à l’article 2.2, un préfinancement est versé au participant à hauteur de : #custom_data(accompte_pourcentage) % #footnote[Pourcentage entre 50% et 100%, au choix de l’#org.] du montant spécifié à l’article 3.
 
-   Dans le cas où le participant ne fournit pas les pièces justificatives dans les temps impartis fixés par l’organisme d’envoi, un report de paiement du préfinancement peut être exceptionnellement accepté, sur la base de raisons justifiées.
+   Dans le cas où le participant ne fournit pas les pièces justificatives dans les temps impartis fixés par l’#org, un report de paiement du préfinancement peut être exceptionnellement accepté, sur la base de raisons justifiées.
 ]
 
 #mention[
-  Dans le cas où le participant ne fournit pas les pièces justificatives dans les temps impartis fixés par l’organisme d’envoi, un report de paiement du préfinancement peut être exceptionnellement accepté, sur la base de raisons justifiées.
+  Dans le cas où le participant ne fournit pas les pièces justificatives dans les temps impartis fixés par l’#org, un report de paiement du préfinancement peut être exceptionnellement accepté, sur la base de raisons justifiées.
 ]
 
 #article[Recouvrement]
 
-#mention[Le soutien financier ou une partie de celui-ci sera récupéré par l'organisation d'envoi si le participant ne respecte pas les termes de la convention. Si le participant met fin à la mobilité avant son terme, ce dernier devra restituer le montant de la subvention déjà versé, sauf accord contraire avec l'organisme d'envoi. L’accord sera signalé par l'organisme d'envoi et accepté par l'Agence nationale.]
+#mention[Le soutien financier ou une partie de celui-ci sera récupéré par l'#org si le participant ne respecte pas les termes de la convention. Si le participant met fin à la mobilité avant son terme, ce dernier devra restituer le montant de la subvention déjà versé, sauf accord contraire avec l'#org. L’accord sera signalé par l'#org et accepté par l'Agence nationale.]
 
 #article[Assurance]
 
@@ -310,7 +317,7 @@ Le participant doit effectuer le test de langue OLS dans les délais définis pa
 
 #mention[Regulation (EU) 2018/1725 of the European Parliament and of the Council of 23 October 2018 on the protection of natural persons with regard to the processing of personal data by the Union institutions, bodies, offices and agencies and on the free movement of such data, and repealing Regulation (EC) No 45/2001 and Decision No 1247/2002/EC.]
 
-#mention[Le participant peut, sur demande écrite, avoir accès à ses données personnelles et corriger toute information inexacte ou incomplète. Le participant adressera toute question concernant le traitement de ses données personnelles à l’organisme d’envoi et/ou à l’Agence nationale. Le participant peut déposer plainte contre le traitement de ses données personnelles auprès du Contrôleur européen de la protection des données en ce qui concerne l’utilisation des données par la Commission européenne.]
+#mention[Le participant peut, sur demande écrite, avoir accès à ses données personnelles et corriger toute information inexacte ou incomplète. Le participant adressera toute question concernant le traitement de ses données personnelles à l’#org et/ou à l’Agence nationale. Le participant peut déposer plainte contre le traitement de ses données personnelles auprès du Contrôleur européen de la protection des données en ce qui concerne l’utilisation des données par la Commission européenne.]
 
 #article[Suspension du contrat]
 
@@ -384,7 +391,7 @@ Le participant doit effectuer le test de langue OLS dans les délais définis pa
 = Signatures
 
 #signatures((
-  ("Organisme d’envoi", envoi_direction_nom, envoi_direction_prenom, organisme_envoi_nom,
+  (org_titre, envoi_direction_nom, envoi_direction_prenom, organisme_envoi_nom,
     organisme_envoi_representant_fonction),
   ("Participant", participant_nom, participant_premier_prenom),
 // tuteur(s) légal(aux) seulement pour un participant mineur : l'un ou l'autre signe (« ou »)

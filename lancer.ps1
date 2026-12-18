@@ -9,11 +9,11 @@ Get-Content .env | Where-Object { $_ -match '^\s*[^#].*=' } | ForEach-Object {
 }
 
 if ($tout) {
-    # vérifie les 10 kits d'un coup ; rapport complet dans verification.txt
+    # vérifie les 12 kits d'un coup ; rapport complet dans verification.txt
     $kits = "contrat_pedagogique", "contrat_financier", "attestation_presence",
             "contrat_pedagogique_groupe", "contrat_financier_groupe", "attestation_presence_groupe",
             "contrat_pedagogique_personnel", "contrat_financier_personnel", "attestation_presence_personnel",
-            "contrat_expert_invite"
+            "contrat_expert_invite", "contrat_financier_expert", "attestation_presence_expert"
     Remove-Item verification.txt -ErrorAction SilentlyContinue
     $bilan = @()
     foreach ($kit in $kits) {
