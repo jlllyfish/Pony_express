@@ -75,7 +75,7 @@ JOINTES = {
 }
 
 BLOCS = {
-    "accompagnants": (TABLE_ACCOMPAGNATEURS, {"nom": "nom", "prenom": "prenom"}),
+    "accompagnants": (TABLE_ACCOMPAGNATEURS, {"nom": "nom_autre_accompagnateur", "prenom": "prenom_autre_accompagnateur"}),
 }
 
 # Tables de référence : UNE ligne choisie pour le dossier

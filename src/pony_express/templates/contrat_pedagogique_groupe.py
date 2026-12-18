@@ -66,16 +66,16 @@ PRINCIPALE = {
     "pays_libelle": "pays_d_accueil",  # « Italie (IT) »
     "ville": "ville_pays_d_accueil",
     # autre personne de contact de l'organisme d'envoi
-    "contact_envoi_nom": "nom",
-    "contact_envoi_prenom": "prenom",
-    "contact_envoi_fonction": "intitule_du_poste",
-    "contact_envoi_email": "mail",
-    "contact_envoi_telephone": "numero_de_telephone",
+    "contact_envoi_nom": "nom_personne_de_contact_dans_l_organisme_d_envoi",
+    "contact_envoi_prenom": "prenom_personne_de_contact_dans_l_organisme_d_envoi",
+    "contact_envoi_fonction": "intitule_du_poste_personne_de_contact_dans_l_organisme_d_envoi",
+    "contact_envoi_email": "mail_personne_de_contact_dans_l_organisme_d_envoi",
+    "contact_envoi_telephone": "numero_de_telephone_personne_de_contact_dans_l_organisme_d_envoi",
     # organisme d'accueil et son responsable
     "organisation_accueil_nom": "nom_de_l_organisme_d_accueil",
     "accueil_resp_nom": "nom_responsable_organisme_d_accueil",
     "accueil_resp_prenom": "prenom_responsable_organisme_d_accueil",
-    "accueil_resp_fonction": "intitule_du_poste_1",
+    "accueil_resp_fonction": "intitule_du_poste_responsable_organisme_d_accueil",
     "accueil_resp_email": "mail_responsable_organisme_d_accueil",
     "accueil_resp_telephone": "telephone_responsable_organisme_d_accueil",
 }
@@ -95,8 +95,9 @@ BLOCS = {
     "calendrier": (TABLE_JOURS, {"matin": "matin", "apres_midi": "apres_midi"}),
     # autres accompagnateurs (après le référent)
     "accompagnants": (TABLE_ACCOMPAGNATEURS, {
-        "nom": "nom", "prenom": "prenom", "fonction": "intitule_du_poste",
-        "email": "adresse_electronique", "telephone": "numero_de_telephone",
+        "nom": "nom_autre_accompagnateur", "prenom": "prenom_autre_accompagnateur",
+        "fonction": "intitule_du_poste_autre_accompagnateur",
+        "email": "adresse_electronique_autre_accompagnateur", "telephone": "numero_de_telephone_autre_accompagnateur",
     }),
 }
 

@@ -43,8 +43,8 @@ PRINCIPALE = {
     "participant_prenom": "prenom",
     "participant_date_naissance": "date_de_naissance",
     "participant_adresse": "adresse_du_participant",  # champ adresse DN (JSON)
-    "participant_telephone": "numero_de_telephone",
-    "participant_email": "adresse_electronique",
+    "participant_telephone": "numero_de_telephone_du_participant",
+    "participant_email": "adresse_electronique_du_participant",
     "type_activite": "type_de_mobilite_de_personnel",
     "date_debut": "date_debut_activite_hors_jours_de_voyage",
     "date_fin": "date_fin_activite_hors_jours_de_voyage",
