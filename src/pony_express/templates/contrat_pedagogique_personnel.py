@@ -120,9 +120,9 @@ JOINTES = {
 #   paramètre: (table, {champ: "colonne"})     -> liste de fiches
 BLOCS = {
     # texte français + traduction anglaise facultative (affichée en gris italique sous le français)
-    "acquis_list": (TABLE_ACQUIS, {"texte": "acquis", "traduction": "traduction"}),
-    "activites": (TABLE_ACTIVITES, {"texte": "activite", "traduction": "traduction"}),
-    "tutorings": (TABLE_ACTIVITES, {"texte": "tutorat_et_suivi_de_cette_activite", "traduction": "traduction_1"}),
+    "acquis_list": (TABLE_ACQUIS, {"texte": "acquis", "traduction": "traduction_acquis"}),
+    "activites": (TABLE_ACTIVITES, {"texte": "activite", "traduction": "traduction_activite"}),
+    "tutorings": (TABLE_ACTIVITES, {"texte": "tutorat_et_suivi_de_cette_activite", "traduction": "traduction_tutorat_et_suivi"}),
 }
 
 # Planning des activités : une ligne par jour (Jour 1, 2… dans l'ordre des blocs)

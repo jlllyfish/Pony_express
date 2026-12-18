@@ -89,8 +89,8 @@ JOINTES = {
 
 # Table de blocs répétables : une ligne par activité
 BLOCS = {
-    "activites": (TABLE_ACTIVITES, {"titre": "titre_de_l_activite", "activite": "activite", "acquis": "acquis",
-                                 "traduction_activite": "traduction", "traduction_acquis": "traduction_1"}),
+    "activites": (TABLE_ACTIVITES, {"activite": "activite", "acquis": "acquis",
+                                 "traduction_activite": "traduction_activite", "traduction_acquis": "traduction_acquis"}),
     # calendrier : une ligne par jour d'activité (Jour 1, 2… dans l'ordre des blocs)
     "calendrier": (TABLE_JOURS, {"matin": "matin", "apres_midi": "apres_midi"}),
     # autres accompagnateurs (après le référent)
@@ -226,7 +226,7 @@ def lignes(texte: str) -> list[str]:
 def activite(block: dict) -> dict:
     """
     Bloc répétable -> {titre, methodes, acquis, methodes_en, acquis_en}.
-    titre : colonne titre_de_l_activite. activite : texte coupé à la saisie, recollé en un paragraphe.
+    titre : colonne titre_de_l_activite (retirée de DN : plus de titre affiché). activite : texte coupé à la saisie, recollé en un paragraphe.
     acquis : une puce par élément séparé par « ; ».
     *_en : traductions facultatives (gris italique sous le français), découpées de la même façon.
     """
@@ -235,8 +235,8 @@ def activite(block: dict) -> dict:
     acquis = [a.strip() for a in " ".join(lignes(clean_text(block.get("acquis")))).split(";") if a.strip()]
     acquis = [a[0].upper() + a[1:] for a in acquis]  # majuscule en début de puce
     fiche = {"methodes": " ".join(methodes), "acquis": acquis if len(acquis) > 1 else " ".join(acquis)}
-    fiche["methodes_en"] = " ".join(lignes(clean_text(block.get("traduction"))))
-    acquis_en = [a.strip() for a in " ".join(lignes(clean_text(block.get("traduction_1")))).split(";") if a.strip()]
+    fiche["methodes_en"] = " ".join(lignes(clean_text(block.get("traduction_activite"))))
+    acquis_en = [a.strip() for a in " ".join(lignes(clean_text(block.get("traduction_acquis")))).split(";") if a.strip()]
     acquis_en = [a[0].upper() + a[1:] for a in acquis_en]
     fiche["acquis_en"] = acquis_en if len(acquis_en) > 1 else " ".join(acquis_en)
     if titre:
