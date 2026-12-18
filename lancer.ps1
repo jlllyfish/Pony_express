@@ -16,17 +16,9 @@ if ($tout) {
             "contrat_expert_invite", "contrat_financier_expert", "attestation_presence_expert"
     Remove-Item verification.txt -ErrorAction SilentlyContinue
     Remove-Item snapshots\dernier -Recurse -ErrorAction SilentlyContinue
-    $bilan = @()
-    foreach ($kit in $kits) {
-        "`n==================== $kit ====================" | Tee-Object -FilePath verification.txt -Append
-        $sortie = .\.venv\Scripts\python.exe check_mapping.py $kit --limit 0 --compile --snapshot snapshots\dernier 2>&1 | ForEach-Object { "$_" }
-        $sortie | Tee-Object -FilePath verification.txt -Append
-        $resultat = ($sortie | Where-Object { $_ -match "R.sultat" } | Select-Object -Last 1)
-        if (-not $resultat) { $resultat = "ERREUR (voir verification.txt)" }
-        $bilan += "{0,-32} {1}" -f $kit, $resultat
-    }
-    "`n==================== BILAN ====================" | Tee-Object -FilePath verification.txt -Append
-    $bilan | Tee-Object -FilePath verification.txt -Append
+    # un seul processus : chaque table Grist n'est lue qu'une fois pour les 12 kits
+    .\.venv\Scripts\python.exe check_mapping.py @kits --limit 0 --compile --snapshot snapshots\dernier 2>&1 |
+        ForEach-Object { "$_" } | Tee-Object -FilePath verification.txt
     # -reference : cette vérification devient l'état de référence (avant optimisation)
     if ($reference) {
         Remove-Item snapshots\reference -Recurse -ErrorAction SilentlyContinue
