@@ -1,4 +1,4 @@
-param([string]$config = "contrat_pedagogique", [switch]$generer, [switch]$colonnes, [string]$tables = "", [switch]$tout)
+param([string]$config = "contrat_pedagogique", [switch]$generer, [switch]$colonnes, [string]$tables = "", [switch]$tout, [switch]$reference, [switch]$comparer)
 
 Set-Location $PSScriptRoot
 # le code du projet (src\pony_express) est trouvé sans installation préalable
@@ -15,10 +15,11 @@ if ($tout) {
             "contrat_pedagogique_personnel", "contrat_financier_personnel", "attestation_presence_personnel",
             "contrat_expert_invite", "contrat_financier_expert", "attestation_presence_expert"
     Remove-Item verification.txt -ErrorAction SilentlyContinue
+    Remove-Item snapshots\dernier -Recurse -ErrorAction SilentlyContinue
     $bilan = @()
     foreach ($kit in $kits) {
         "`n==================== $kit ====================" | Tee-Object -FilePath verification.txt -Append
-        $sortie = .\.venv\Scripts\python.exe check_mapping.py $kit --limit 0 --compile 2>&1 | ForEach-Object { "$_" }
+        $sortie = .\.venv\Scripts\python.exe check_mapping.py $kit --limit 0 --compile --snapshot snapshots\dernier 2>&1 | ForEach-Object { "$_" }
         $sortie | Tee-Object -FilePath verification.txt -Append
         $resultat = ($sortie | Where-Object { $_ -match "R.sultat" } | Select-Object -Last 1)
         if (-not $resultat) { $resultat = "ERREUR (voir verification.txt)" }
@@ -26,6 +27,17 @@ if ($tout) {
     }
     "`n==================== BILAN ====================" | Tee-Object -FilePath verification.txt -Append
     $bilan | Tee-Object -FilePath verification.txt -Append
+    # -reference : cette vérification devient l'état de référence (avant optimisation)
+    if ($reference) {
+        Remove-Item snapshots\reference -Recurse -ErrorAction SilentlyContinue
+        Copy-Item snapshots\dernier snapshots\reference -Recurse
+        "`nEmpreinte de référence enregistrée dans snapshots\reference"
+    }
+    # -comparer : chaque PDF reçoit-il les mêmes données qu'à la référence ?
+    if ($comparer) {
+        "`n==================== COMPARAISON AVEC LA RÉFÉRENCE ===================="
+        .\.venv\Scripts\python.exe compare_snapshots.py snapshots\reference snapshots\dernier
+    }
 } elseif ($colonnes) {
     .\.venv\Scripts\python.exe lister_colonnes.py $tables
 } elseif ($generer) {

@@ -135,7 +135,12 @@ def main():
     ap.add_argument("--table", action="append", default=[], metavar="NOM=FICHIER",
                     help="hors-ligne : contenu CSV/JSON d'une table annexe (répétable)")
     ap.add_argument("--compile", action="store_true", help="génère les .typ et PDF dans generated/_check/")
+    ap.add_argument("--snapshot", metavar="DOSSIER",
+                    help="enregistre les données envoyées à Typst (DOSSIER/<config>.json) pour comparer avant/après")
     args = ap.parse_args()
+    import time
+    chrono = {}  # durée de chaque étape (s)
+    debut = time.perf_counter()
 
     if args.records:  # les modules lisent os.environ à l'import
         for k in ("GRIST_SERVER", "GRIST_TEAM_SITE", "GRIST_DOC_ID", "GRIST_TABLE"):
@@ -175,6 +180,8 @@ def main():
     else:
         ok("Toutes les clés de l'Enum existent dans le template")
 
+    chrono["préparation"] = time.perf_counter() - debut
+    debut = time.perf_counter()
     # 3. Colonnes Grist -------------------------------------------------
     from pony_express.service.grist import JOIN_KEY, make_lookup, map_record, normalize_key
     offline_tables = {}
@@ -299,6 +306,8 @@ def main():
         if svc is None and hasattr(mod, "fetch_table"):
             mod.fetch_table = lambda t: offline_tables.get(t, [])
 
+    chrono["lecture Grist"] = time.perf_counter() - debut
+    debut = time.perf_counter()
     # 4. Données transformées -------------------------------------------
     title("4. Lignes exportées + apply_data_transformation")
     exported = [r for r in raw_records if mod.should_be_exported(r)]
@@ -376,7 +385,17 @@ def main():
         if len(ids) > 1:
             fail(f"Nom de PDF '{n}' partagé par les lignes {ids} -> écrasement")
 
+    chrono["transformation"] = time.perf_counter() - debut
+    from pony_express.service.pdf import create_call_to_template_string
+    if args.snapshot:  # empreinte : appel Typst complet de chaque PDF
+        dossier = Path(args.snapshot)
+        dossier.mkdir(parents=True, exist_ok=True)
+        empreinte = {name: create_call_to_template_string(mod.TEMPLATE_NAME, t) for _, name, t in results}
+        (dossier / f"{args.config}.json").write_text(
+            json.dumps(empreinte, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
+
     # 5. Compilation -----------------------------------------------------
+    debut = time.perf_counter()
     if args.compile:
         title(f"5. Compilation Typst -> {OUT_DIR.relative_to(ROOT)}/")
         from pony_express.service.pdf import create_call_to_template_string
@@ -404,6 +423,11 @@ def main():
                 note = "   // espace en trop : corriger plutôt le template" if key != key.strip() else ""
                 print(f'      "{key}": "",{note}')
 
+    if args.compile:
+        chrono["compilation"] = time.perf_counter() - debut
+    n = max(len(results), 1)
+    print("\nDurées : " + " · ".join(f"{k} {v:.1f} s" for k, v in chrono.items())
+          + (f"  ({chrono['compilation'] / n:.2f} s par PDF)" if "compilation" in chrono else ""))
     title("Résultat : " + ("OK" if not errors else f"{errors} erreur(s)"))
     sys.exit(1 if errors else 0)
 
