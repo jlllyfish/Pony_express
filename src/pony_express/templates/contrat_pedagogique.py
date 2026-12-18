@@ -79,10 +79,11 @@ JOINTES = {
         "organisation_accueil_adresse": "adresse_organisme_d_accueil",
         "organisation_accueil_email": "mail_organisme_d_accueil",
         "organisation_accueil_telephone": "telephone_organisme_d_accueil",
-        "tuteur_nom": "nom_tuteur",
-        "tuteur_prenom": "prenom_tuteur",
-        "tuteur_email": "mail_tuteur",
-        "tuteur_telephone": "numero_de_telephone_tuteur",
+        "tuteur_nom": "nom_tuteur_organisme_d_envoi",
+        "tuteur_prenom": "prenom_tuteur_organisme_d_envoi",
+        "tuteur_fonction": "fonction_tuteur_organisme_d_envoi",
+        "tuteur_email": "mail_tuteur_organisme_d_envoi",
+        "tuteur_telephone": "numero_de_telephone_tuteur_organisme_d_envoi",
         "contact_admin_identique": "le_contact_administratif_est_le_meme_que_tuteur",
         "contact_admin_nom": "nom_contact_administratif",
         "contact_admin_prenom": "prenom_contact_administratif",
@@ -92,6 +93,7 @@ JOINTES = {
         # organisme d'accueil : responsable, puis contact / tuteur / contact d'urgence
         "accueil_resp_nom": "nom_responsable_organisme_d_accueil",
         "accueil_resp_prenom": "prenom_responsable_organisme_d_accueil",
+        "accueil_resp_fonction": "fonction_responsable_organisme_d_accueil",
         "accueil_resp_email": "mail_responsable_organisme_d_accueil",
         "accueil_resp_telephone": "telephone_responsable_organisme_d_accueil",
         "accueil_resp_est_contact": "la_personne_responsable_de_l_organisme_d_accueil_est_egalement_la_personne_de_contact",
@@ -100,21 +102,22 @@ JOINTES = {
         "accueil_contact_est_tuteur": "la_personne_de_contact_de_l_organisme_d_accueil_est_egalement_le_tuteur",
         "accueil_contact_est_urgence": "la_personne_de_contact_de_l_organisme_d_accueil_est_egalement_le_contact_d_urgence",
         "accueil_tuteur_est_urgence": "le_tuteur_de_l_organisme_d_accueil_est_egalement_le_contact_d_urgence",
-        "accueil_contact_nom": "nom",
-        "accueil_contact_prenom": "prenom",
-        "accueil_contact_email": "mail",
-        "accueil_contact_telephone": "telephone",
-        "accueil_tuteur_nom": "nom_1",
-        "accueil_tuteur_prenom": "prenom_1",
-        "accueil_tuteur_email": "mail_1",
-        "accueil_tuteur_telephone": "numero_de_telephone",
-        "accueil_urgence_nom": "nom_2",
-        "accueil_urgence_prenom": "prenom_2",
-        "accueil_urgence_email": "mail_2",
-        "accueil_urgence_telephone": "numero_de_telephone_1",
-        # Fonction (pas encore dans DN/Grist -> « [donnée manquante] ») : à ajouter ici
-        # "accueil_resp_fonction", "accueil_contact_fonction",
-        # "accueil_tuteur_fonction", "accueil_urgence_fonction"
+        # personne de contact : DN réutilise l'intitulé « responsable organisme d'accueil » (suffixe _1)
+        "accueil_contact_nom": "nom_responsable_organisme_d_accueil_1",
+        "accueil_contact_prenom": "prenom_responsable_organisme_d_accueil_1",
+        "accueil_contact_fonction": "fonction_responsable_organisme_d_accueil_1",
+        "accueil_contact_email": "mail_responsable_organisme_d_accueil_1",
+        "accueil_contact_telephone": "telephone_responsable_organisme_d_accueil_1",
+        "accueil_tuteur_nom": "nom_tuteur_organisme_d_accueil",
+        "accueil_tuteur_prenom": "prenom_tuteur_organisme_d_accueil",
+        "accueil_tuteur_fonction": "fonction_tuteur_organisme_d_accueil",
+        "accueil_tuteur_email": "mail_tuteur_organisme_d_accueil",
+        "accueil_tuteur_telephone": "numero_de_telephone_tuteur_organisme_d_accueil",
+        "accueil_urgence_nom": "nom_contact_d_urgence_organisme_d_accueil",
+        "accueil_urgence_prenom": "prenom_contact_d_urgence_organisme_d_accueil",
+        "accueil_urgence_fonction": "fonction_contact_d_urgence_organisme_d_accueil",
+        "accueil_urgence_email": "mail_contact_d_urgence_organisme_d_accueil",
+        "accueil_urgence_telephone": "numero_de_telephone_contact_d_urgence_organisme_d_accueil",
     },
 }
 
@@ -123,8 +126,8 @@ JOINTES = {
 #   paramètre: (table, {champ: "colonne"})     -> liste de fiches
 BLOCS = {
     # texte français + traduction anglaise facultative (affichée en gris italique sous le français)
-    "acquis_list": (TABLE_ACQUIS, {"texte": "titre_de_l_acquis_et_description", "traduction": "traduction_acquis"}),
-    "activites": (TABLE_ACTIVITES, {"texte": "titre_de_l_activite_et_description", "traduction": "traduction_activite"}),
+    "acquis_list": (TABLE_ACQUIS, {"texte": "acquis", "traduction": "traduction_acquis"}),
+    "activites": (TABLE_ACTIVITES, {"texte": "activite", "traduction": "traduction_activite"}),
     "tutorings": (TABLE_ACTIVITES, {"texte": "tutorat_et_suivi_de_cette_activite", "traduction": "traduction_tutorat_et_suivi"}),
     "accompagnants": (
         TABLE_ACCOMPAGNATEURS,
@@ -448,6 +451,7 @@ def get_responsables_envoi(data: dict) -> list[dict]:
         "prenom": value(data, "tuteur_prenom"),
         "email": value(data, "tuteur_email"),
         "telephone": value(data, "tuteur_telephone"),
+        "fonction": value(data, "tuteur_fonction"),
         "responsabilites": "Tuteur",
     }]
     if not is_true(data, "contact_admin_identique"):
@@ -456,9 +460,14 @@ def get_responsables_envoi(data: dict) -> list[dict]:
             "prenom": value(data, "contact_admin_prenom"),
             "email": value(data, "contact_admin_email"),
             "telephone": value(data, "contact_admin_telephone"),
+            "fonction": value(data, "contact_admin_fonction"),
             "responsabilites": "Contact administratif",
         })
-    return [person for person in people if person["nom"]]
+    people = [person for person in people if person["nom"]]
+    for person in people:  # fonction vide -> « [donnée manquante] »
+        if not person["fonction"]:
+            person.pop("fonction")
+    return people
 
 
 def get_responsables_accueil(data: dict) -> list[dict]:
